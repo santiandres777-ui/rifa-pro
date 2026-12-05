@@ -1,0 +1,17 @@
+{
+  "name": "rifa-pro-formacion-profesional",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "drand-client": "^1.2.6"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
