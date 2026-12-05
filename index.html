@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIFA PRO – Formación Profesional</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand-block">
+      <div class="brand-logo">RP</div>
+      <div>
+        <div class="brand-title">RIFA PRO</div>
+        <div class="brand-subtitle">Formación Profesional</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button type="button" class="nav-tab active" data-tab="public" aria-selected="true">Tablero y Consulta Pública</button>
+      <button type="button" class="nav-tab" data-tab="admin" aria-selected="false">Administración</button>
+      <button type="button" class="nav-tab" data-tab="draw" aria-selected="false">Sala de Sorteo</button>
+      <button type="button" class="nav-tab" data-tab="audit" aria-selected="false">Auditoría Pública</button>
+      <button type="button" class="nav-tab" data-tab="tests" aria-selected="false">Pruebas Criptográficas</button>
+    </nav>
+
+    <div id="headerStatusBadge" class="status-badge">
+      <span class="dot"></span>
+      <span id="headerStatusText">Lista Abierta</span>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section id="tab-public" class="tab-panel active">
+      <div class="hero-card">
+        <div>
+          <h1>Rifa Transparente y Verificable</h1>
+          <p>Premio: <strong id="heroPrizeText">$1.000.000 COP</strong> • Boleta: <strong id="heroTicketPrice">$25.000 COP</strong> • Participantes: <strong id="heroTotalParticipants">200 participantes</strong></p>
+        </div>
+        <div class="hero-meta">
+          <div><strong>Recaudo Total Posible:</strong> <span id="heroExpectedTotal">$5.000.000 COP</span></div>
+          <div><strong>Estado del Sorteo:</strong> <span id="heroDrawDate">Pendiente de definir</span></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Boletas Vendidas</div>
+          <div id="statSoldCount" class="stat-value">0 / 200</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Boletas Pagadas</div>
+          <div id="statPaidCount" class="stat-value">0 / 200</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Disponibles</div>
+          <div id="statAvailableCount" class="stat-value">200</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Recaudado (Pagado)</div>
+          <div id="statRaisedAmount" class="stat-value">$0</div>
+          <div id="statPendingAmount" class="stat-sub">Por confirmar: $0</div>
+        </div>
+      </div>
+
+      <div id="publicWinnerBanner" class="winner-banner hidden"></div>
+
+      <div class="toolbar-row">
+        <input id="publicSearchInput" type="search" placeholder="Buscar por número o nombre..." />
+        <div class="chip-group">
+          <button type="button" class="chip-btn active" data-filter="all">Todos</button>
+          <button type="button" class="chip-btn" data-filter="available">Disponibles</button>
+          <button type="button" class="chip-btn" data-filter="pending">Pendientes</button>
+          <button type="button" class="chip-btn" data-filter="paid">Pagados</button>
+        </div>
+      </div>
+
+      <div id="publicNumbersGrid" class="numbers-grid"></div>
+    </section>
+
+    <section id="tab-admin" class="tab-panel">
+      <div id="adminLoginCard" class="card">
+        <h2>Acceso Administrativo</h2>
+        <form id="adminLoginForm" class="stack-form">
+          <label for="adminPassInput">PIN de Administrador</label>
+          <input id="adminPassInput" type="password" placeholder="Ingresa el PIN (2026)" required />
+          <button type="submit" class="btn-primary">Ingresar</button>
+          <div id="adminLoginError" class="error-text"></div>
+        </form>
+      </div>
+
+      <div id="adminWorkspace" class="hidden">
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Configuración de la Rifa</h2>
+            <button type="button" id="btnLogoutAdmin" class="btn-secondary">Cerrar Sesión</button>
+          </div>
+          <form id="lotteryConfigForm" class="grid-form">
+            <div>
+              <label for="configPrizeInput">Premio de la Rifa</label>
+              <input id="configPrizeInput" type="text" placeholder="Ej. $1.000.000 COP o Moto" required />
+            </div>
+            <div>
+              <label for="configTicketPriceInput">Precio por Boleta (COP)</label>
+              <input id="configTicketPriceInput" type="number" min="0" step="100" required />
+            </div>
+            <div>
+              <label for="configTotalTicketsInput">Número de Participantes / Fichas</label>
+              <input id="configTotalTicketsInput" type="number" min="1" max="5000" step="1" required />
+            </div>
+            <div class="summary-box">
+              <div><strong>Total Calculado (Participantes × Boleta):</strong></div>
+              <div id="configTotalPreview" class="stat-value">$5.000.000</div>
+            </div>
+            <div class="full-span">
+              <button type="submit" id="btnSaveLotteryConfig" class="btn-primary">Aplicar Configuración de Rifa</button>
+              <div id="lotteryConfigFeedback" class="feedback-text"></div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Asignar o Editar Número</h2>
+          <form id="buyerForm" class="grid-form">
+            <div>
+              <label for="ticketNumberSelect">Número</label>
+              <select id="ticketNumberSelect"></select>
+            </div>
+            <div>
+              <label for="ticketStatusSelect">Estado del Número</label>
+              <select id="ticketStatusSelect">
+                <option value="available">Disponible</option>
+                <option value="pending">Pendiente</option>
+                <option value="paid">Pagado</option>
+              </select>
+            </div>
+            <div>
+              <label for="buyerNameInput">Nombre Completo del Comprador</label>
+              <input id="buyerNameInput" type="text" placeholder="Ej. Laura Valentina Gómez" />
+            </div>
+            <div>
+              <label for="buyerPhoneInput">Teléfono del Comprador</label>
+              <input id="buyerPhoneInput" type="text" placeholder="Ej. +57 310 555 0199" />
+            </div>
+            <div class="full-span action-row">
+              <button type="submit" id="btnSaveTicket" class="btn-primary">Guardar Número</button>
+              <button type="button" id="btnClearTicket" class="btn-secondary">Liberar / Limpiar</button>
+            </div>
+          </form>
+          <div id="buyerFormFeedback" class="feedback-text"></div>
+        </div>
+
+        <div class="card">
+          <h2>Ronda Futura y Cierre Oficial</h2>
+          <div class="info-box">
+            <div><strong>Motor:</strong> <span id="adminChainHashText">local-csprng-sha256-v1</span></div>
+            <div><strong>Ronda actual estimada:</strong> <span id="adminEstimatedCurrentRound">#1</span></div>
+          </div>
+          <div class="grid-form">
+            <div>
+              <label for="targetRoundInput">Número de Ronda</label>
+              <input id="targetRoundInput" type="number" min="1" step="1" />
+            </div>
+            <div>
+              <label for="targetRoundDateInput">Fecha/Hora Estimada</label>
+              <input id="targetRoundDateInput" type="datetime-local" />
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" id="btnSuggestRound1m" class="btn-secondary">+1 min (Prueba)</button>
+            <button type="button" id="btnSuggestRound5m" class="btn-secondary">+5 min</button>
+            <button type="button" id="btnSuggestRound1h" class="btn-secondary">+1 hora</button>
+            <button type="button" id="btnCommitFutureRound" class="btn-primary">Fijar Ronda</button>
+          </div>
+          <div id="roundCommitmentSummary" class="info-box">Sin ronda futura fijada todavía.</div>
+          <p id="closeRequirementText" class="muted-text">Para cerrar oficialmente la rifa, los 200 números deben estar en estado Pagado y debe existir una ronda futura fijada.</p>
+          <div class="action-row">
+            <button type="button" id="btnCloseLottery" class="btn-primary">Cerrar Lista y Sellar SHA-256</button>
+            <button type="button" id="btnDownloadCommitment" class="btn-secondary">Descargar Comprobante</button>
+            <button type="button" id="btnDemoFillPaid" class="btn-secondary">Llenar Pagados (Demo)</button>
+            <button type="button" id="btnResetDemo" class="btn-secondary">Restablecer Demo</button>
+          </div>
+          <div id="closedHashBox" class="info-box hidden">
+            <strong>SHA-256 Sellado:</strong> <code id="closedSha256Value"></code>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Registro Privado de Participantes</h2>
+          <input id="adminSearchInput" type="search" placeholder="Filtrar por número, nombre, teléfono o estado..." />
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Número</th>
+                  <th>Estado</th>
+                  <th>Nombre</th>
+                  <th>Teléfono</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="adminParticipantsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-draw" class="tab-panel">
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Sala de Sorteo</h2>
+          <button type="button" id="btnToggleSound" class="btn-secondary">Sonido: Activado</button>
+        </div>
+        <canvas id="drumCanvas" width="360" height="360"></canvas>
+        <div id="revealStatusLabel" class="muted-text center-text">ESPERANDO RONDA COMPROMETIDA</div>
+        <div id="revealDigitsDisplay" class="reveal-digits center-text">---</div>
+        <div id="revealWinnerName" class="reveal-winner center-text">Sin ganador determinado aún</div>
+        <div id="drawPrecheckSummary" class="info-box"></div>
+        <button type="button" id="btnExecuteDrandDraw" class="btn-primary">Consultar Ronda Comprometida y Ejecutar Sorteo</button>
+        <div id="drawExecutionFeedback" class="feedback-text"></div>
+      </div>
+    </section>
+
+    <section id="tab-audit" class="tab-panel">
+      <div class="card">
+        <h2>Auditoría Pública</h2>
+        <div id="auditSummaryBox" class="info-box"></div>
+        <div class="action-row">
+          <button type="button" id="btnCopyHash" class="btn-secondary">Copiar SHA-256</button>
+          <button type="button" id="btnCopyAuditData" class="btn-secondary">Copiar Datos</button>
+          <button type="button" id="btnQueryCommittedRound" class="btn-secondary">Validar Ronda</button>
+          <button type="button" id="btnDownloadAuditReceipt" class="btn-secondary">Descargar JSON</button>
+          <button type="button" id="btnRecalculateVerify" class="btn-primary">Recalcular y Verificar</button>
+        </div>
+        <div id="auditActionFeedback" class="feedback-text hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>Verificador Independiente de Comprobantes</h2>
+        <div class="action-row">
+          <button type="button" id="btnLoadCurrentReceiptIntoVerifier" class="btn-secondary">Cargar Comprobante Actual</button>
+          <input id="verifierFileInput" type="file" accept=".json,application/json" />
+        </div>
+        <textarea id="verifierJsonTextarea" rows="8" placeholder="Pega aquí el JSON del comprobante..."></textarea>
+        <button type="button" id="btnRunIndependentVerification" class="btn-primary">Verificar Comprobante</button>
+        <div id="independentVerificationReport" class="info-box hidden"></div>
+      </div>
+    </section>
+
+    <section id="tab-tests" class="tab-panel">
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Pruebas Criptográficas Obligatorias (1 - 10)</h2>
+          <button type="button" id="btnRunAllTests" class="btn-primary">Ejecutar las 10 Pruebas Obligatorias</button>
+        </div>
+        <div id="envDiagnosticBox" class="info-box"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Prueba Obligatoria</th>
+                <th>Estado</th>
+                <th>Detalle / Diagnóstico</th>
+              </tr>
+            </thead>
+            <tbody id="testsResultsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div id="footerLotterySummary">RIFA PRO – Formación Profesional</div>
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
