@@ -4,14 +4,14 @@ import {
   DRAND_QUICKNET_CONFIG,
   DrandVerifierModule,
   estimateRoundForTimestamp
-} from "./drand-verifier.js";
+} from "./modules/drand-verifier.js";
 import {
   ALGORITHM_VERSION,
   computeListSha256,
   csprngUnbiasedIndex,
   deriveUnbiasedWinnerIndex
-} from "./draw-engine.js";
-import { RifaRepository } from "./storage-auth.js";
+} from "./modules/draw-engine.js";
+import { RifaRepository } from "./modules/storage-auth.js";
 
 export async function verifyIndependentReceipt(receiptInput, verifier = new DrandVerifierModule()) {
   let receipt;
