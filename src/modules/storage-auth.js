@@ -8,7 +8,7 @@ export const HISTORY_STORAGE_KEY = "rifa_pro_history_v1";
 export const MIN_TICKETS = 2;
 export const MAX_TICKETS = 5000;
 
-const DEFAULT_ADMIN_PIN_SHA256 = "0d9543d26387799008acf0d057026dd83f89aa8514a262852259be53323eae4e";
+const DEFAULT_ADMIN_PIN_SHA256 = "4d0e7297131d03568621c39a9b3d69c0d8d594e53b82d63464f8a4b2113a7351";
 
 export const LOTTERY_INFO = Object.freeze({
   prize: "$1.000.000 COP",
