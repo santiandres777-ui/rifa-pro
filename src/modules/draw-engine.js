@@ -13,11 +13,14 @@ export async function sha256Hex(message) {
 
 export function buildCanonicalEligibleList(tickets) {
   if (!Array.isArray(tickets)) return [];
+  const maxNumber = tickets.reduce((max, t) => Math.max(max, Number(t?.number) || 0), 0);
+  const padWidth = Math.max(3, String(maxNumber).length);
+
   return tickets
     .filter((t) => t && t.status === "paid" && String(t.name || "").trim().length > 0)
     .map((t) => ({
       number: Number(t.number),
-      formattedNumber: String(t.number).padStart(3, "0"),
+      formattedNumber: String(t.number).padStart(padWidth, "0"),
       name: String(t.name).trim()
     }))
     .sort((a, b) => a.number - b.number);
@@ -60,7 +63,8 @@ export async function deriveUnbiasedWinnerIndex({
   if (!chainHash || typeof chainHash !== "string") {
     throw new Error("Falta el chainHash de la red drand.");
   }
-  if (!Number.isInteger(Number(round)) || Number(round) < 1) {
+  const parsedRound = Number(round);
+  if (!Number.isInteger(parsedRound) || parsedRound < 1) {
     throw new Error("Número de ronda inválido para derivación determinista.");
   }
   if (!randomness || typeof randomness !== "string") {
@@ -75,7 +79,7 @@ export async function deriveUnbiasedWinnerIndex({
   const maxAttempts = 10000;
 
   while (attempts < maxAttempts) {
-    const preimage = `${ALGORITHM_VERSION}|${listHash}|${chainHash}|${Number(round)}|${randomness}|${counter}`;
+    const preimage = `${ALGORITHM_VERSION}|${listHash}|${chainHash}|${parsedRound}|${randomness}|${counter}`;
     const digestHex = await sha256Hex(preimage);
     const value256 = BigInt("0x" + digestHex);
 
@@ -205,7 +209,8 @@ export class DrumAnimator {
   }
 
   async revealVerifiedWinner(formattedWinnerNumber, onStep) {
-    const targetStr = String(formattedWinnerNumber).padStart(3, "0");
+    const rawStr = String(formattedWinnerNumber);
+    const targetStr = rawStr.length > 3 ? rawStr : rawStr.padStart(3, "0");
     if (!this.ctx) {
       if (onStep) onStep({ phase: "done", digits: targetStr });
       return;
@@ -218,10 +223,13 @@ export class DrumAnimator {
 
     for (let frame = 0; frame < totalFrames; frame++) {
       const progress = frame / totalFrames;
-      const d1 = frame >= 20 ? targetStr[0] : String((frame * 3 + 1) % 10);
-      const d2 = frame >= 34 ? targetStr[1] : String((frame * 7 + 4) % 10);
-      const d3 = frame >= 44 ? targetStr[2] : String((frame * 9 + 2) % 10);
-      const currentDigits = `${d1}${d2}${d3}`;
+      const currentDigits = targetStr
+        .split("")
+        .map((ch, idx) => {
+          const revealAt = Math.floor(((idx + 1) / targetStr.length) * (totalFrames - 2));
+          return frame >= revealAt ? ch : String((frame * (idx * 4 + 3) + idx + 1) % 10);
+        })
+        .join("");
 
       this.ctx.clearRect(0, 0, width, height);
       const grad = this.ctx.createLinearGradient(0, 0, width, height);
