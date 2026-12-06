@@ -269,7 +269,8 @@ export class RifaRepository {
       throw new Error("La lista está cerrada y sellada.");
     }
     const lines = String(rawText ?? "")
-      .split(/?
+      .split(/
+?
 /)
       .map((l) => l.trim())
       .filter((l) => l.length > 0);
